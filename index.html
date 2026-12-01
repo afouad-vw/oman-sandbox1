@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oman Industry Sandbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, premium, ceremonial; a proposal shown on a big screen.
+   IDEA: a living map of Oman you walk into, like a museum diorama with a guide.
+   PICTURE: the photographic world fills the screen; UI floats on glass.
+   COLOUR and TYPE: deep teal and frankincense gold on night glass; Marcellus titles, Figtree text.
+   LAYOUT: full-bleed world, top bar, stakeholder dock bottom-left, side panel for each place. */
+:root{color-scheme:dark;--teal:#0f5c5a;--teal2:#5fd3c8;--gold:#d9a64e;--sand:#f3e9da;--ink:#f6f1e8;--mute:#c9c1b4;--glass:rgba(10,22,24,.74);--line:rgba(243,233,218,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b1515;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.08;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.view{position:fixed;inset:0;overflow:auto;scrollbar-width:none;transition:opacity .6s ease}
+.view::-webkit-scrollbar{display:none}
+.stage{position:relative;transform-origin:50% 50%;transition:transform .8s cubic-bezier(.6,.05,.3,1),opacity .6s}
+.stage img.bg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+#dusk{opacity:0;transition:opacity 1s}
+#pblur{position:fixed;inset:0;background:#0b1515 center/cover no-repeat;filter:blur(28px) brightness(.55);transform:scale(1.1)}
+.conn #dusk{opacity:1}
+svg.flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s}
+.conn svg.flows{opacity:1}
+.flows path{fill:none;stroke:var(--teal2);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:2 14;animation:flow 1.4s linear infinite;filter:drop-shadow(0 0 4px var(--teal2))}
+@keyframes flow{to{stroke-dashoffset:-32}}
+/* pins */
+.pin{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 0 0 0 rgba(217,166,78,.7);animation:pulse 2.4s infinite}
+.pin.small .dot{width:18px;height:18px;font-size:11px;display:grid;place-items:center;color:#1b1406;font-weight:600;border-width:2px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,166,78,.65)}70%{box-shadow:0 0 0 16px rgba(217,166,78,0)}100%{box-shadow:0 0 0 0 rgba(217,166,78,0)}}
+.tag{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:7px 12px;text-align:center;white-space:nowrap;transition:transform .25s,background .25s}
+.tag b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:17px}
+.tag span{display:block;font-size:12.5px;color:var(--gold)}
+.tag em{display:block;font-style:normal;font-size:12.5px;color:var(--mute);max-width:0;max-height:0;overflow:hidden;transition:max-height .3s}
+.pin:hover .tag,.pin:focus-visible .tag{transform:translateY(-3px);background:rgba(15,92,90,.85)}
+.pin:hover .tag em,.pin:focus-visible .tag em{max-width:260px;max-height:40px;white-space:normal}
+.pin .badge{position:absolute;top:-6px;right:-14px;background:var(--teal2);color:#062221;font-size:11px;font-weight:600;border-radius:10px;padding:1px 7px;display:none}
+.hasS .pin .badge{display:block}
+.hasS .pin.off{opacity:.35}
+.conn .pin .dot{background:var(--teal2);animation-name:pulse2}
+@keyframes pulse2{0%{box-shadow:0 0 0 0 rgba(95,211,200,.7)}70%{box-shadow:0 0 0 18px rgba(95,211,200,0)}100%{box-shadow:0 0 0 0 rgba(95,211,200,0)}}
+.pin.small .tag{padding:4px 10px;font-size:13px;opacity:0;transform:translateY(4px);pointer-events:none}
+.pin.small:hover .tag,.pin.small:focus-visible .tag,.pin.small.on .tag{opacity:1;transform:none}
+.pin.small.on .dot{background:var(--teal2);transform:scale(1.25)}
+.pin.small.dim{opacity:.25}
+/* chrome */
+.bar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:14px max(2vw,14px);z-index:20;background:linear-gradient(rgba(6,14,15,.65),rgba(6,14,15,0));pointer-events:none}
+.bar>*{pointer-events:auto}
+.brand{font-family:Marcellus,serif;font-size:20px;margin-right:auto;background:none;border:0;padding:0;text-align:left}
+.brand small{display:block;font-family:Figtree,system-ui,sans-serif;font-size:12px;color:var(--gold)}
+.chip{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal2)}
+.chip .sw{width:30px;height:16px;border-radius:9px;background:rgba(255,255,255,.25);position:relative;transition:background .2s}
+.chip .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s}
+.chip[aria-pressed=true] .sw{background:var(--teal2)}.chip[aria-pressed=true] .sw::after{transform:translateX(14px)}
+.dock{position:fixed;left:max(2vw,14px);bottom:16px;z-index:20;display:flex;flex-direction:column;gap:10px;align-items:flex-start;max-width:min(560px,92vw)}
+.dock .row{display:flex;gap:8px;flex-wrap:wrap;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:8px 10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);align-items:center}
+.dock .lbl{font-size:12.5px;color:var(--mute);padding:0 4px}
+.em{width:48px;height:48px;border-radius:50%;border:2px solid transparent;padding:0;overflow:hidden;background:var(--sand);transition:transform .2s,border-color .2s}
+.em img{width:100%;height:100%;object-fit:cover;transform:scale(1.25)}
+.em:hover{transform:translateY(-2px)}
+.em[aria-pressed=true]{border-color:var(--teal2);box-shadow:0 0 0 3px rgba(95,211,200,.35)}
+.scard{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:14px;display:none}
+.scard.show{display:block}
+.scard h3{font-size:22px;margin-bottom:2px}
+.scard .who{color:var(--gold);font-size:13px;margin-bottom:8px}
+.scard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.scard dt{color:var(--mute)}.scard dd{margin:0}
+/* panel */
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(430px,100vw);background:rgba(9,20,21,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-left:1px solid var(--line);z-index:15;overflow-y:auto;padding:84px 28px 120px;transform:translateX(100%);transition:transform .6s cubic-bezier(.6,.05,.3,1)}
+.panel.open{transform:none}
+.kick{color:var(--gold);font-size:13px;letter-spacing:.02em}
+.panel h2{font-size:clamp(30px,3vw,40px);margin:4px 0 10px}
+.panel .intro{color:var(--mute);margin:0 0 20px}
+.panel h4{font:600 13px Figtree,system-ui,sans-serif;color:var(--gold);margin:22px 0 10px}
+.aims{display:flex;flex-wrap:wrap;gap:6px}
+.aims span{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13.5px}
+.acts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.act{width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:24px 1fr;gap:10px;transition:background .2s,border-color .2s,opacity .2s}
+.act .n{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1b1406;font-size:12px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.act b{font-weight:600}
+.act .d{display:none;color:var(--mute);font-size:14px;margin-top:6px}
+.act .who{display:none;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.act .who img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--sand)}
+.act.on{background:rgba(15,92,90,.55);border-color:var(--teal2)}
+.act.on .d{display:block}.act.on .who{display:flex}
+.act.on .n{background:var(--teal2)}
+.act.dim{opacity:.4}
+.note{margin-top:20px;padding:12px 14px;border-left:0;border-radius:12px;background:rgba(217,166,78,.12);font-size:14px}
+.nav{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+.nav .chip{flex:1;justify-content:center}
+.back{position:fixed;top:78px;left:max(2vw,14px);z-index:16;display:none}
+.inplace .back{display:inline-flex}
+.inplace .tb{display:none}
+/* intro */
+#intro{position:fixed;inset:0;z-index:40;display:grid;align-items:end;transition:opacity .9s,visibility .9s}
+#intro picture,#intro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#intro::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,15,.15) 30%,rgba(6,14,15,.88))}
+#intro .in{position:relative;z-index:1;padding:clamp(28px,6vw,80px);max-width:820px}
+#intro h1{font-size:clamp(40px,6vw,76px)}
+#intro .tl{font-family:Marcellus,serif;font-size:clamp(20px,2.2vw,28px);color:var(--gold);margin:10px 0 14px}
+#intro p{color:var(--mute);max-width:58ch;margin:0 0 26px;font-size:17px}
+.go{background:var(--gold);color:#1b1406;border:0;border-radius:999px;padding:14px 28px;font-weight:600;font-size:16px;min-height:48px}
+.go:disabled{opacity:.5;cursor:wait}
+.load{margin-left:14px;font-size:13px;color:var(--mute)}
+#intro.gone{opacity:0;visibility:hidden}
+.draft{position:fixed;right:max(2vw,14px);bottom:16px;font-size:12px;color:var(--mute);z-index:5}
+.tour{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;background:var(--glass);border:1px solid var(--teal2);border-radius:18px;padding:10px 12px 10px 18px;display:none;align-items:center;gap:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:min(720px,94vw)}
+.tour.show{display:flex}
+.tour p{margin:0;font-size:14px}.tour p b{color:var(--gold);font-weight:600}
+.hint{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:12;font-size:13.5px;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 16px;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+@media(max-width:900px){
+ .hint{top:auto;bottom:96px;white-space:normal;text-align:center;width:max-content;max-width:88vw}
+ .panel{top:auto;width:100%;height:58vh;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:22px 20px 110px;transform:translateY(100%)}
+ .panel.open{transform:none}
+ .inplace .dock{display:none}
+ .bar .chip .t{display:none}
+ .back{top:70px}
+}
+@media(max-width:600px){.brand small{display:none}.em{width:42px;height:42px}.dock .lbl{display:none}.tour{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="intro" aria-label="Welcome">
+ <picture><source media="(orientation:portrait)" srcset="img/mobile.jpg"><img src="img/hero.jpg" alt=""></picture>
+ <div class="in">
+  <h1>The Oman Industry Sandbox</h1>
+  <div class="tl">One Oman. Four landmarks. One heart.</div>
+  <p>A world where Oman's innovators, regulators, operators, financiers and experts meet, test new ideas and grow industries together. Explore each landmark, open it to see how it works, then see how everything connects.</p>
+  <button class="go" id="enter" disabled>Enter the world</button><span class="load" id="load">Loading the world</span>
+ </div>
+</section>
+
+<header class="bar">
+ <button class="brand" id="home">Oman Industry Sandbox<small>Intelligence · Innovation · Growth · Impact</small></button>
+ <button class="chip tb" id="tourBtn" aria-label="Start guided tour">▶ <span class="t">Guided tour</span></button>
+ <button class="chip tb" id="connBtn" aria-pressed="false"><span class="sw"></span><span class="t">Connections</span></button>
+</header>
+<button class="chip back" id="back">← Back to the world</button>
+<div class="hint" id="hint">Click a landmark to step inside</div>
+
+<main class="view" id="world" aria-label="The world">
+ <div class="stage" id="wstage">
+  <img class="bg" src="img/hero.jpg" alt="Aerial view of a miniature Oman: a circular majlis at the centre, a watchtower on the mountains, a fort, a harbour, green terraces and a lighthouse">
+  <img class="bg" id="dusk" src="img/dusk.jpg" alt="">
+  <svg class="flows" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M44 38L41 33L38 30L34 23L29 15"/><path d="M57 38L60 36L66 33L71 26"/><path d="M60 49L68 50L76 53"/><path d="M41 48L33 52L24 56"/><path d="M50 54L53 63L55.6 73"/>
+  </svg>
+  <div id="pins"></div>
+ </div>
+</main>
+
+<section class="view" id="place" style="opacity:0;visibility:hidden" aria-label="Landmark">
+ <div id="pblur"></div>
+ <div class="stage" id="pstage"><img class="bg" id="pimg" alt=""><div id="ppins"></div></div>
+</section>
+
+<aside class="panel" id="panel" aria-live="polite"></aside>
+
+<div class="dock" id="dock">
+ <div class="scard" id="scard"></div>
+ <div class="row" role="group" aria-label="Stakeholders"><span class="lbl">Stakeholders</span><span id="ems"></span></div>
+</div>
+<div class="tour" id="tour"><p id="tourTxt"></p><button class="chip" id="tPrev">Back</button><button class="chip" id="tNext">Next</button><button class="chip" id="tEnd" aria-label="End tour">✕</button></div>
+<div class="draft">Draft for discussion</div>
+
+<script>
+{
+const S={I:{n:'Innovators',who:'Startups, SMEs, researchers, intrapreneurs',bring:'New solutions, speed and talent',get:'Real challenges, pilot access, regulatory clarity, investor and buyer introductions',img:'img/e-innovators.jpg'},
+R:{n:'Regulators',who:'Ministries, authorities, licensing bodies',bring:'Mandate, waivers and policy direction',get:'Early sight of new models and evidence for better rules',img:'img/e-regulators.jpg'},
+O:{n:'Operators',who:'Corporates and government-owned companies',bring:'Challenges, pilot sites, data and purchasing power',get:'Curated solutions, faster innovation, lower pilot costs',img:'img/e-operators.jpg'},
+F:{n:'Financiers',who:'VCs, banks, development and sovereign funds',bring:'Capital and deal expertise',get:'Screened, de-risked deal flow and market intelligence',img:'img/e-financiers.jpg'},
+E:{n:'Experts and providers',who:'Universities, consultancies, labs, mentors',bring:'Knowledge, services and research capacity',get:'Clients, projects, research collaborations and profile',img:'img/e-experts.jpg'}};
+const P=[
+{id:'majlis',kick:'The heart',name:'The Majlis',obj:'Community and platform',img:'img/majlis.jpg',x:50,y:47,line:'Where everyone meets, and where the platform lives',
+intro:'Every road leads to the majlis. It is the sandbox community and its AI digital platform: one front door where stakeholders meet, find opportunities and take part, and where every interaction becomes insight. The aflaj carry it out to every landmark.',
+at:'What it gives',aims:['One front door for everyone','Community first','Network effects','AI built in, quietly','Learns from every interaction'],ac:'Platform layers',
+acts:[['Community and networking','Verified profiles, industry communities, interest circles, events, messaging and warm introductions.','IROFE',50,68],['Opportunities','One board for challenges, pilot requests, funding calls and partnership requests.','IROFE',22,64],['Programs','Applications, cohorts and regulatory test cases, all managed in one place.','IROFE',73,63],['Intelligence hub','Opportunity Maps, market dashboards and a shared research library.','IROFE',40,21],['Data and AI','Smart matching, an AI assistant, personalised feeds, auto-summaries and reports.','IROFE',50,40]],
+note:'Built in three releases: community first, then programs and AI matching, then the full marketplace and impact tracking.'},
+{id:'intelligence',kick:'Objective 1',name:'The Watchtower',obj:'Intelligence',img:'img/watchtower.jpg',x:27.5,y:14,line:'Seeing the whole industry',
+intro:'From the Al Hajar ridge the watchtower sees the whole land. Intelligence gives every industry a shared, living picture of its resources, players, needs and opportunities, and sets the agenda for everything else.',
+at:'What we aim for',aims:['Resource mapping','Stakeholder mapping','Market behaviour','Market needs and requirements','Market benchmarking','Opportunity identification'],ac:'What we do',
+acts:[['Primary research','Surveys, interviews and field visits with operators, innovators and regulators to map resources, stakeholders and real market needs.','IROFE',80,72],['Market intelligence engine','An AI engine that tracks markets, trade, technology, investment and policy, and turns them into dashboards, alerts and benchmarks.','OFIE',63,42],['Stakeholder events','Roundtables that bring all five stakeholder groups together to agree each industry\'s top challenges and opportunities.','IROFE',41,79]],
+note:'Key output: the Industry Opportunity Map, refreshed every quarter.'},
+{id:'innovation',kick:'Objective 2',name:'The Fort of Innovation',obj:'Innovation',img:'img/fort.jpg',x:21,y:57,line:'Where new solutions are built and tested',
+intro:'Oman\'s forts were built to protect what mattered. This one protects new ideas while they are tested: the sandbox designs the challenges and opens the gates, and partners run the programs.',
+at:'What we aim for',aims:['Education','Regulation and policy reform','Innovator enablement','Access to intelligence, experts, finance and operators','Innovation pipeline growth'],ac:'What we do',
+acts:[['Practical education programs','Hands-on courses and bootcamps on industry skills, innovation and regulation, for founders, operators and regulators.','IOER',74,51],['Regulatory sandbox','Time-bound, supervised live tests under relaxed rules, so new products are proven safely and rules are updated with evidence.','IRO',64,63],['Hackathons and competitions','Challenge-based events and prize competitions built on real problems sponsored by operators.','IOE',51,43],['Acceleration programs','Cohort programs, run by partner accelerators, that take promising solutions to pilot-ready.','IEF',22,44],['R&D funds','Grants and co-funding for applied research and proofs of concept, from partner funds and research councils.','IFE',83,34],['Corporate innovation hubs and funds','Spaces and funds inside operators where corporate teams and startups build solutions together.','OIF',65,33],['Access programs','One open gate to intelligence, experts, finance and operators, so innovators reach the right door fast.','IROFE',35,82]],
+note:'Pathway: challenge → hackathon or open call → acceleration → regulatory sandbox or pilot → Growth.'},
+{id:'growth',kick:'Objective 3',name:'The Harbour',obj:'Growth',img:'img/harbour.jpg',x:79,y:55,line:'Where proven solutions find markets and capital',
+intro:'Oman has traded across oceans for centuries. At the harbour, proven solutions meet partners, buyers and capital. The sandbox brokers the deals and opens the markets; partners invest and buy.',
+at:'What we aim for',aims:['Access to opportunities','Partnerships','Capital increase','Market expansion, local and export','Secondaries and exits'],ac:'What we do',
+acts:[['Opportunities matchmaking','AI-assisted matching of innovators with operators, partners, buyers and investors, for pilots, contracts and deals.','IOFE',32,44],['Partnership and market-access programs','Partnerships, first-buyer deals, trade missions and soft landing in new markets, at home and abroad.','IOE',73,53],['Growth funds','Access to scale-up capital from partner VCs, banks and development funds through curated investor days.','FI',63,21],['Secondary markets','Routes for early investors and employees to trade stakes, freeing capital to recycle into new companies.','FI',50,30],['Exit markets','Pathways to acquisition, merger or listing, so founders and investors can realise value.','FIO',86,22]],
+note:'The sandbox never holds equity: it curates the pipeline and agrees co-investment mandates with partner funds.'},
+{id:'impact',kick:'Objective 4',name:'The Oasis',obj:'Impact',img:'img/oasis.jpg',x:72,y:23,line:'Where results take root and last',
+intro:'Water shared fairly turns desert into life. The oasis is where the sandbox\'s results reach the economy, society and the environment, and where Oman\'s global standing grows.',
+at:'What we aim for',aims:['Economic','Social','Environmental','Global positioning'],ac:'What we do',
+acts:[['Impact funds','Capital for solutions with clear economic, social or environmental value, from impact investors and development partners.','FI',13,61],['Impact policy reform','Turning sandbox evidence into permanent policies that reward impact.','ROE',31,40],['Impact measurement','One common framework for jobs, local content, exports, emissions and wellbeing, reported every year.','EIOR',82,68],['Impact events','Roundtables where stakeholders review results and agree the next priorities.','IROFE',80,49],['Impact awards and showcases','Annual recognition of high-impact innovators and operators, and showcases that position Oman globally.','IOR',66,61]],
+note:'Each year\'s impact results update the next Opportunity Map, so the cycle starts again from what worked.'},
+{id:'content',kick:'Supporting',name:'The Lighthouse',obj:'Content and distribution',img:'img/lighthouse.jpg',x:55.6,y:78,line:'Carrying stories to Oman and the world',
+intro:'The lighthouse turns everything the sandbox learns into stories, calls and reports, and the dhows carry them out to the people who need them, in Oman and beyond.',
+at:'Formats',aims:['Reports and briefs','Live dashboards','Newsletters','Video and podcasts','Webinars and events'],ac:'What we publish and where',
+acts:[['What we publish','Opportunity Maps, industry briefs, challenge and program calls, success stories and impact reports.','IROFE',26,24],['Owned channels','The platform, weekly digests, monthly newsletters, social media and sandbox events.','IROFE',42,31],['Partner channels','Ministries, chambers, universities, funds and embassies share content with their own audiences.','IROFE',59,35],['Earned channels','Local and international media, trade publications and global sandbox networks.','IROFE',83,47]],
+note:'AI drafts briefs and summaries, personalises each member\'s feed, and tracks which content leads to introductions and deals.'}];
+const TOUR=['majlis','intelligence','innovation','growth','impact','content'];
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=null,sel=null,touring=-1,actOn=-1;
+const W=2576,H=1438;
+function fit(view,stage,xs){const b=view.getBoundingClientRect();const bw=b.width,bh=b.height;let s=Math.max(bw/W,bh/H),cx=.5;if(xs&&xs.length){const lo=Math.min(...xs)-6,hi=Math.max(...xs)+6;cx=(lo+hi)/200;s=Math.max(Math.min(s,bw/(W*(hi-lo)/100)),Math.min(bw/W,bh/H))}const w=W*s,h=H*s;stage.style.width=w+'px';stage.style.height=h+'px';stage.style.marginLeft=Math.max(0,(bw-w)/2)+'px';stage.style.marginTop=Math.max(0,(bh-h)/2)+'px';view.scrollLeft=Math.max(0,Math.min(w-bw,w*cx-bw/2));view.scrollTop=(h-bh)/2}
+function layout(){const pv=$('#place');const narrow=innerWidth<=900,open=$('#panel').classList.contains('open');pv.style.right=(!narrow&&open)?'430px':'0';pv.style.bottom=(narrow&&open)?'58vh':'0';fit($('#world'),$('#wstage'));fit(pv,$('#pstage'),cur?cur.acts.map(a=>a[3]):null)}
+const count=p=>sel?p.acts.filter(a=>a[2].includes(sel)).length:0;
+function renderPins(){$('#pins').innerHTML=P.map(p=>`<button class="pin${sel&&!count(p)?' off':''}" data-p="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.name)}: ${esc(p.obj)}"><span class="dot"></span><span class="tag"><b>${esc(p.name)}</b><span>${esc(p.obj)}</span><em>${esc(p.line)}</em></span><span class="badge">${count(p)}</span></button>`).join('');document.body.classList.toggle('hasS',!!sel)}
+function renderEms(){$('#ems').innerHTML=Object.entries(S).map(([k,s])=>`<button class="em" data-s="${k}" aria-pressed="${sel===k}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${s.img}" alt=""></button>`).join('');const c=$('#scard');if(sel){const s=S[sel];c.innerHTML=`<h3>${esc(s.n)}</h3><div class="who">${esc(s.who)}</div><dl><dt>Bring</dt><dd>${esc(s.bring)}</dd><dt>Get</dt><dd>${esc(s.get)}</dd></dl>`;c.classList.add('show')}else c.classList.remove('show')}
+function whoHtml(k){return [...k].map(x=>`<img src="${S[x].img}" alt="${esc(S[x].n)}" title="${esc(S[x].n)}">`).join('')+`<span>${[...k].map(x=>esc(S[x].n)).join(', ')}</span>`}
+function renderPanel(p){const i=P.indexOf(p),pr=P[(i+P.length-1)%P.length],nx=P[(i+1)%P.length];
+$('#panel').innerHTML=`<div class="kick">${esc(p.kick)} · ${esc(p.obj)}</div><h2>${esc(p.name)}</h2><p class="intro">${esc(p.intro)}</p><h4>${esc(p.at)}</h4><div class="aims">${p.aims.map(a=>`<span>${esc(a)}</span>`).join('')}</div><h4>${esc(p.ac)}</h4><ul class="acts">${p.acts.map((a,j)=>`<li><button class="act${j===actOn?' on':''}${sel&&!a[2].includes(sel)?' dim':''}" data-a="${j}" aria-expanded="${j===actOn}"><span class="n">${j+1}</span><span><b>${esc(a[0])}</b><span class="d">${esc(a[1])}</span><span class="who">${whoHtml(a[2])}</span></span></button></li>`).join('')}</ul><div class="note">${esc(p.note)}</div><div class="nav"><button class="chip" data-go="${pr.id}">← ${esc(pr.name)}</button><button class="chip" data-go="${nx.id}">${esc(nx.name)} →</button></div>`}
+function renderPPins(p){$('#ppins').innerHTML=p.acts.map((a,j)=>`<button class="pin small${j===actOn?' on':''}${sel&&!a[2].includes(sel)?' dim':''}" data-a="${j}" style="left:${a[3]}%;top:${a[4]}%" aria-label="${esc(a[0])}"><span class="dot">${j+1}</span><span class="tag">${esc(a[0])}</span></button>`).join('')}
+function setAct(j){actOn=actOn===j?-1:j;renderPanel(cur);renderPPins(cur);const b=$(`#panel .act[data-a="${actOn}"]`);if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function open(id,fromWorld=true){const p=P.find(q=>q.id===id);if(!p)return;const was=cur;cur=p;actOn=-1;$('#hint').style.opacity=0;
+ if(!was){const ws=$('#wstage');ws.style.transformOrigin=`${p.x}% ${p.y}%`;ws.style.transform='scale(1.9)';ws.style.opacity='0'}
+ const pv=$('#place');pv.style.opacity=was?'1':'0';$('#pimg').src=p.img;$('#pblur').style.backgroundImage=`url(${p.img})`;$('#pimg').alt=p.name+' close-up';renderPPins(p);renderPanel(p);$('#panel').classList.add('open');$('#panel').scrollTop=0;document.body.classList.add('inplace');layout();
+ setTimeout(()=>{pv.style.visibility='visible';pv.style.opacity='1'},was?0:420);
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+function close(){if(!cur)return;cur=null;actOn=-1;const pv=$('#place');pv.style.opacity='0';$('#panel').classList.remove('open');document.body.classList.remove('inplace');const ws=$('#wstage');setTimeout(()=>{pv.style.visibility='hidden';ws.style.transform='none';ws.style.opacity='1';layout()},300);history.replaceState(null,'',location.pathname+location.search);endTour()}
+function setTour(i){touring=i;const id=TOUR[i],p=P.find(q=>q.id===id);open(id);$('#tour').classList.add('show');$('#tourTxt').innerHTML=`<b>${i+1} of ${TOUR.length} · ${esc(p.obj)}</b> &nbsp;${esc(p.line)}.`;$('#tPrev').disabled=i===0;$('#tNext').textContent=i===TOUR.length-1?'Finish':'Next'}
+function endTour(){touring=-1;$('#tour').classList.remove('show')}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.p)return open(t.dataset.p);
+ if(t.dataset.go)return touring>=0?setTour(TOUR.indexOf(t.dataset.go)):open(t.dataset.go);
+ if(t.dataset.a!==undefined)return setAct(+t.dataset.a);
+ if(t.dataset.s){sel=sel===t.dataset.s?null:t.dataset.s;renderEms();renderPins();if(cur){renderPanel(cur);renderPPins(cur)}return}
+ switch(t.id){case'enter':$('#intro').classList.add('gone');setTimeout(()=>$('#hint').style.opacity=0,6000);break;
+ case'home':case'back':close();break;
+ case'connBtn':{const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);$('#world').classList.toggle('conn',on);if(cur)close();break}
+ case'tourBtn':$('#intro').classList.add('gone');setTour(0);break;
+ case'tPrev':if(touring>0)setTour(touring-1);break;
+ case'tNext':touring<TOUR.length-1?setTour(touring+1):close();break;
+ case'tEnd':endTour();break}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(cur)close();else{sel=null;renderEms();renderPins()}}
+ if(cur&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const i=P.indexOf(cur),n=P[(i+(e.key==='ArrowRight'?1:P.length-1))%P.length];touring>=0?setTour(TOUR.indexOf(n.id)):open(n.id)}});
+addEventListener('resize',layout);
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&P.some(p=>p.id===id)){if(!cur||cur.id!==id)open(id)}else if(cur)close()});
+renderPins();renderEms();layout();if(innerWidth<=900)$('#hint').textContent='Swipe sideways to explore, tap a landmark to step inside';
+const srcs=['img/hero.jpg','img/dusk.jpg',...P.map(p=>p.img),...Object.values(S).map(s=>s.img)];let done=0;
+srcs.forEach(s=>{const im=new Image();im.onload=im.onerror=()=>{done++;$('#load').textContent=done<srcs.length?`Loading the world ${Math.round(done/srcs.length*100)}%`:'Ready';if(s==='img/hero.jpg'||done===srcs.length)$('#enter').disabled=false};im.src=s});
+const h=location.hash.slice(1);if(h&&P.some(p=>p.id===h)){$('#intro').classList.add('gone');open(h)}
+}
+</script>
+</body>
+</html>

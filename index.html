@@ -36,11 +36,16 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .ring{fill:none;stroke:var(--c);stroke-width:1.4;stroke-dasharray:5 3.5;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .35s}
 .ring.on{opacity:1;animation:dash 9s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-80}}
-.arc{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .45s,stroke-width .3s;stroke-linecap:round}
+.flow{fill:none;stroke:#5fe3d4;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:2 14;opacity:0;transition:opacity .6s,stroke-width .3s;filter:drop-shadow(0 0 4px #5fe3d4)}
+.conn .flow{opacity:.95;animation:flow 1.4s linear infinite}
+.conn .flow.lo{opacity:.15}
+.conn .flow.hi{stroke:var(--c);stroke-width:4.5;filter:drop-shadow(0 0 7px var(--c))}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.xarc{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .45s,stroke-width .3s;stroke-linecap:round}
 .conn .arc{opacity:.32}
 .conn .arc.hi{opacity:1;stroke-width:2.6;stroke-dasharray:3 7;animation:flow 1.1s linear infinite}
 .conn .arc.lo{opacity:.08}
-@keyframes flow{to{stroke-dashoffset:-20}}
+
 #grade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(130% 100% at 50% 45%,transparent 60%,rgba(3,8,8,.45) 100%),linear-gradient(to top,rgba(3,9,9,.5),transparent 30%),linear-gradient(rgba(3,9,9,.4),transparent 18%)}
 #spot{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(var(--rx,160px) var(--ry,120px) at var(--sx,50%) var(--sy,50%),rgba(3,9,9,0) 55%,rgba(3,9,9,.55) 150%)}
 #spot.on{opacity:1}
@@ -57,7 +62,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .pin .n{display:none;font:600 11px Sora,Inter,system-ui,sans-serif;background:var(--c);color:#06100f;border-radius:9px;padding:0 6px;margin-left:2px}
 .hasS .pin .n{display:inline-block}
 .hasS .pin.off{opacity:.3}
-.open #pins,.open .arc,.open .ring{opacity:0!important;pointer-events:none}
+.open #pins,.open .flow,.open .ring{opacity:0!important;pointer-events:none}
 /* chrome */
 #top{position:fixed;top:0;left:0;right:0;z-index:9;display:flex;align-items:center;gap:12px;padding:16px 22px;pointer-events:none}
 #top>*{pointer-events:auto}
@@ -92,11 +97,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #dock button i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
 #dock button:hover,#dock button.on{background:rgba(255,255,255,.13)}
 #dock .sep{flex:none;width:1px;height:24px;margin:0 4px;background:rgba(255,255,255,.18)}
-.conn #dock,.open #dock,.open #ctl,.open #scard{opacity:0;visibility:hidden}
+.open #dock,.open #ctl,.open #scard{opacity:0;visibility:hidden}
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,10px);z-index:7;padding:10px 18px;border-radius:999px;font:500 14px Sora,Inter,system-ui,sans-serif;opacity:0;visibility:hidden;transition:.4s;white-space:nowrap;pointer-events:none}
 #toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 /* hover card */
-#card{position:fixed;left:0;top:0;z-index:8;width:350px;padding:20px 20px 16px;border-radius:20px;opacity:0;visibility:hidden;transform:translateY(8px) scale(.98);transition:opacity .25s,transform .25s,visibility .25s;pointer-events:none}
+#card{position:fixed;left:0;top:0;z-index:8;width:384px;padding:20px 20px 16px;border-radius:20px;opacity:0;visibility:hidden;transform:translateY(8px) scale(.98);transition:opacity .25s,transform .25s,visibility .25s;pointer-events:none}
 #card.show{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 .kick{display:flex;align-items:center;gap:8px;font:500 12px Sora,Inter,system-ui,sans-serif;color:var(--mut);flex-wrap:wrap}
 .kick i{width:18px;height:1.5px;background:var(--c)}
@@ -104,8 +109,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #card h3{font-size:30px;margin-top:10px}
 .sub{display:block;font:500 14px Sora,Inter,system-ui,sans-serif;color:var(--c);margin-top:4px}
 #card .line{margin:10px 0 12px;font-size:14.5px;color:rgba(244,247,245,.9)}
-.mini{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.mini li{display:grid;gap:5px;font:500 11px/1.25 Sora,Inter,system-ui,sans-serif;color:rgba(244,247,245,.88)}
+.mini{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mini li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:9px;align-items:center;padding:5px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font:500 11.5px/1.25 Sora,Inter,system-ui,sans-serif;color:rgba(244,247,245,.9)}
+.mini .th{width:54px;aspect-ratio:4/3;border-radius:7px}
 .th{display:block;aspect-ratio:4/3;border-radius:8px;border:1px solid rgba(255,255,255,.14);background-color:#1b2a29;background-repeat:no-repeat;background-size:420% auto}
 .cf{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mut)}
 .go{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 11px 5px 14px;border-radius:999px;font:600 12.5px Sora,Inter,system-ui,sans-serif;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 22%,rgba(6,16,15,.35));color:var(--ink);text-shadow:none;transition:background .2s;white-space:nowrap}
@@ -224,7 +230,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
  <div id="stage">
   <img src="img/hero.jpg" alt="Aerial view of a miniature Oman: a circular majlis at the centre, a watchtower on the mountains, a fort, a harbour, green terraces and a lighthouse">
   <img id="dusk" src="img/dusk.jpg" alt="">
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs id="grads"></defs><g id="arcs"></g><g id="rings"></g></svg>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g id="flows"></g><g id="rings"></g></svg>
   <div id="pins"></div>
  </div>
 </main>
@@ -254,10 +260,6 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
  <div class="pf"><div class="pager"><button id="pPrev" aria-label="Previous">‹</button><span id="pNum"></span><button id="pNext" aria-label="Next">›</button></div><button class="nxt" id="pGo"></button></div>
 </section>
 
-<section id="conn" class="glass" aria-label="How it works together">
- <div class="row"><span class="ttl">How it works together</span><div class="pills" id="thr"></div><div class="pager"><button id="cPrev" aria-label="Previous thread">‹</button><button id="cNext" aria-label="Next thread">›</button></div></div>
- <div class="body"><h3 id="thT"></h3><p id="thP"></p></div>
-</section>
 
 <section id="intro">
  <div>
@@ -284,44 +286,37 @@ intro:'Every road leads to the majlis. It is the sandbox community and its AI di
 at:'What it gives',aims:['One front door for everyone','Community first','Network effects','AI built in, quietly','Learns from every interaction'],
 acts:[['Community and networking','Verified profiles, industry communities, interest circles, events, messaging and warm introductions.','IROFE',50,68],['Opportunities','One board for challenges, pilot requests, funding calls and partnership requests.','IROFE',22,64],['Programs','Applications, cohorts and regulatory test cases, all managed in one place.','IROFE',73,63],['Intelligence hub','Opportunity Maps, market dashboards and a shared research library.','IROFE',40,21],['Data and AI','Smart matching, an AI assistant, personalised feeds, auto-summaries and reports.','IROFE',50,40]],
 note:'Built in three releases: community first, then programs and AI matching, then the full marketplace and impact tracking.'},
-{id:'intelligence',c:'#6cb8ff',kick:'Objective 1 of 4',tag:'Know the industry',name:'The Watchtower',short:'Watchtower',obj:'Intelligence',img:'img/watchtower.jpg',x:27.6,y:16,dn:1,ring:[30,13,8,8],
+{id:'intelligence',flow:'M44 38L41 33L38 30L34 23L29 15',c:'#6cb8ff',kick:'Objective 1 of 4',tag:'Know the industry',name:'The Watchtower',short:'Watchtower',obj:'Intelligence',img:'img/watchtower.jpg',x:27.6,y:16,dn:1,ring:[30,13,8,8],
 line:'Seeing the whole industry: its resources, players, needs and opportunities.',
 intro:'From the Al Hajar ridge the watchtower sees the whole land. Intelligence gives every industry a shared, living picture of its resources, players, needs and opportunities, and sets the agenda for everything else.',
 at:'What we aim for',aims:['Resource mapping','Stakeholder mapping','Market behaviour','Market needs and requirements','Market benchmarking','Opportunity identification'],
 acts:[['Primary research','Surveys, interviews and field visits with operators, innovators and regulators to map resources, stakeholders and real market needs.','IROFE',80,72],['Market intelligence engine','An AI engine that tracks markets, trade, technology, investment and policy, and turns them into dashboards, alerts and benchmarks.','OFIE',63,42],['Stakeholder events','Roundtables that bring all five stakeholder groups together to agree each industry\'s top challenges and opportunities.','IROFE',41,79]],
 note:'Key output: the Industry Opportunity Map, refreshed every quarter.'},
-{id:'innovation',c:'#ff9a5c',kick:'Objective 2 of 4',tag:'Create and test',name:'The Fort of Innovation',short:'Fort',obj:'Innovation',img:'img/fort.jpg',x:21,y:52,ring:[21,57,12.5,13.5],
+{id:'innovation',flow:'M41 48L33 52L24 56',c:'#ff9a5c',kick:'Objective 2 of 4',tag:'Create and test',name:'The Fort of Innovation',short:'Fort',obj:'Innovation',img:'img/fort.jpg',x:21,y:52,ring:[21,57,12.5,13.5],
 line:'Where new solutions are built, taught and safely tested.',
 intro:'Oman\'s forts were built to protect what mattered. This one protects new ideas while they are tested: the sandbox designs the challenges and opens the gates, and partners run the programs.',
 at:'What we aim for',aims:['Education','Regulation and policy reform','Innovator enablement','Access to intelligence, experts, finance and operators','Innovation pipeline growth'],
 acts:[['Practical education programs','Hands-on courses and bootcamps on industry skills, innovation and regulation, for founders, operators and regulators.','IOER',74,51],['Regulatory sandbox','Time-bound, supervised live tests under relaxed rules, so new products are proven safely and rules are updated with evidence.','IRO',64,63],['Hackathons and competitions','Challenge-based events and prize competitions built on real problems sponsored by operators.','IOE',51,43],['Acceleration programs','Cohort programs, run by partner accelerators, that take promising solutions to pilot-ready.','IEF',22,44],['R&D funds','Grants and co-funding for applied research and proofs of concept, from partner funds and research councils.','IFE',83,34],['Corporate innovation hubs and funds','Spaces and funds inside operators where corporate teams and startups build solutions together.','OIF',65,33],['Access programs','One open gate to intelligence, experts, finance and operators, so innovators reach the right door fast.','IROFE',35,82]],
 note:'Pathway: challenge → hackathon or open call → acceleration → regulatory sandbox or pilot → Growth.'},
-{id:'growth',c:'#3ed6c5',kick:'Objective 3 of 4',tag:'Scale what works',name:'The Harbour',short:'Harbour',obj:'Growth',img:'img/harbour.jpg',x:80,y:49,ring:[79,53,13.5,11]
+{id:'growth',flow:'M60 49L68 50L76 53',c:'#3ed6c5',kick:'Objective 3 of 4',tag:'Scale what works',name:'The Harbour',short:'Harbour',obj:'Growth',img:'img/harbour.jpg',x:80,y:49,ring:[79,53,13.5,11]
 ,line:'Where proven solutions find markets, partners and capital.',
 intro:'Oman has traded across oceans for centuries. At the harbour, proven solutions meet partners, buyers and capital. The sandbox brokers the deals and opens the markets; partners invest and buy.',
 at:'What we aim for',aims:['Access to opportunities','Partnerships','Capital increase','Market expansion, local and export','Secondaries and exits'],
 acts:[['Opportunities matchmaking','AI-assisted matching of innovators with operators, partners, buyers and investors, for pilots, contracts and deals.','IOFE',32,44],['Partnership and market-access programs','Partnerships, first-buyer deals, trade missions and soft landing in new markets, at home and abroad.','IOE',73,53],['Growth funds','Access to scale-up capital from partner VCs, banks and development funds through curated investor days.','FI',63,21],['Secondary markets','Routes for early investors and employees to trade stakes, freeing capital to recycle into new companies.','FI',50,30],['Exit markets','Pathways to acquisition, merger or listing, so founders and investors can realise value.','FIO',86,22]],
 note:'The sandbox never holds equity: it curates the pipeline and agrees co-investment mandates with partner funds.'},
-{id:'impact',c:'#8bd86a',kick:'Objective 4 of 4',tag:'Make it last',name:'The Oasis',short:'Oasis',obj:'Impact',img:'img/oasis.jpg',x:75,y:24,ring:[76,22,17,15],
+{id:'impact',flow:'M57 38L60 36L66 33L71 26',c:'#8bd86a',kick:'Objective 4 of 4',tag:'Make it last',name:'The Oasis',short:'Oasis',obj:'Impact',img:'img/oasis.jpg',x:75,y:24,ring:[76,22,17,15],
 line:'Where results take root: economic, social and environmental value.',
 intro:'Water shared fairly turns desert into life. The oasis is where the sandbox\'s results reach the economy, society and the environment, and where Oman\'s global standing grows.',
 at:'What we aim for',aims:['Economic','Social','Environmental','Global positioning'],
-acts:[['Impact funds','Capital for solutions with clear economic, social or environmental value, from impact investors and development partners.','FI',13,61],['Impact policy reform','Turning sandbox evidence into permanent policies that reward impact.','ROE',31,40],['Impact measurement','One common framework for jobs, local content, exports, emissions and wellbeing, reported every year.','EIOR',82,68],['Impact events','Roundtables where stakeholders review results and agree the next priorities.','IROFE',80,49],['Impact awards and showcases','Annual recognition of high-impact innovators and operators, and showcases that position Oman globally.','IOR',66,61]],
+acts:[['Development finance institution (DFI)','A development finance institution partner offering concessional loans, guarantees and blended finance for high-impact projects that commercial lenders cannot yet fund.','FROI',54,20],['Impact funds','Capital for solutions with clear economic, social or environmental value, from impact investors and development partners.','FI',13,61],['Impact policy reform','Turning sandbox evidence into permanent policies that reward impact.','ROE',31,40],['Impact measurement','One common framework for jobs, local content, exports, emissions and wellbeing, reported every year.','EIOR',82,68],['Impact events','Roundtables where stakeholders review results and agree the next priorities.','IROFE',80,49],['Impact awards and showcases','Annual recognition of high-impact innovators and operators, and showcases that position Oman globally.','IOR',66,61]],
 note:'Each year\'s impact results update the next Opportunity Map, so the cycle starts again from what worked.'},
-{id:'content',c:'#c7a6ff',kick:'Supporting',tag:'Tell the story',name:'The Lighthouse',short:'Lighthouse',obj:'Content and distribution',img:'img/lighthouse.jpg',x:55.6,y:73,ring:[55.6,79,5.5,10],
+{id:'content',flow:'M50 54L53 63L55.6 73',c:'#c7a6ff',kick:'Supporting',tag:'Tell the story',name:'The Lighthouse',short:'Lighthouse',obj:'Content and distribution',img:'img/lighthouse.jpg',x:55.6,y:73,ring:[55.6,79,5.5,10],
 line:'Carrying the sandbox\'s stories to Oman and the world.',
 intro:'The lighthouse turns everything the sandbox learns into stories, calls and reports, and the dhows carry them out to the people who need them, in Oman and beyond.',
 at:'Formats',aims:['Reports and briefs','Live dashboards','Newsletters','Video and podcasts','Webinars and events'],
 acts:[['What we publish','Opportunity Maps, industry briefs, challenge and program calls, success stories and impact reports.','IROFE',26,24],['Owned channels','The platform, weekly digests, monthly newsletters, social media and sandbox events.','IROFE',42,31],['Partner channels','Ministries, chambers, universities, funds and embassies share content with their own audiences.','IROFE',59,35],['Earned channels','Local and international media, trade publications and global sandbox networks.','IROFE',83,47]],
 note:'AI drafts briefs and summaries, personalises each member\'s feed, and tracks which content leads to introductions and deals.'}];
 const E=[['majlis','intelligence','The platform feeds research with live data from every member and program.'],['majlis','innovation','Programs, applications and regulatory test cases run through the platform.'],['majlis','growth','AI matching connects proven solutions with buyers, partners and investors.'],['majlis','impact','Every activity reports its results to the shared impact dashboard.'],['majlis','content','Platform activity becomes briefs, digests and stories.'],['intelligence','innovation','Opportunity Maps become challenges for hackathons, accelerators and R&D.'],['innovation','growth','Pilots that work move on to matchmaking, partnerships and growth funds.'],['growth','impact','Scaled companies create jobs, exports and value, measured every year.'],['impact','intelligence','Impact results update the next cycle\'s Opportunity Map.'],['intelligence','growth','Market intelligence points scale-ups to the right markets and investors.'],['innovation','impact','Regulatory tests give the evidence for impact policy reform.'],['content','growth','Success stories and investor briefs bring in new partners and capital.']];
-const T=[['All','Four objectives, one cycle','Every line is a working relationship. Pick a thread to follow it, or hover a landmark to see what it connects to.',null],
-['1. Learn','Intelligence sets the agenda','Research, roundtables and the market intelligence engine produce each industry\'s Opportunity Map, which becomes the challenges the Fort works on.',[5]],
-['2. Build','Innovation proves what works','Hackathons, accelerators and regulatory tests turn challenges into proven pilots, which move to the Harbour for partners and capital.',[6]],
-['3. Scale','Growth creates value','Matchmaking, partnerships and growth funds scale proven solutions into jobs, exports and lasting impact.',[7,9]],
-['4. Renew','Impact closes the loop','Measured results and policy reform feed back into the next Opportunity Map, so every cycle starts from what worked.',[8,10]],
-['5. The heart','The Majlis connects everyone','The community and AI platform link all five stakeholders to every landmark and carry data in both directions.',[0,1,2,3,4]],
-['6. The voice','The Lighthouse tells the story','Content and distribution turn results into briefs, calls and stories that bring in new members, partners and capital.',[4,11]]];
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId=id=>P.find(p=>p.id===id),W=2576,H=1438,canHover=matchMedia('(hover:hover)').matches;
 let base=1,z=1,tx=0,ty=0,cur=null,tab=0,sel=null,hov=null,th=0,touring=false;
@@ -330,7 +325,7 @@ const st=$('#stage'),world=$('#world');
 function vwh(){return[innerWidth,innerHeight]}
 function clamp(){const[vw,vh]=vwh(),w=W*base*z,h=H*base*z;tx=Math.min(0,Math.max(vw-w,tx));ty=Math.min(0,Math.max(vh-h,ty));if(w<vw)tx=(vw-w)/2;if(h<vh)ty=(vh-h)/2}
 function apply(anim){st.classList.toggle('anim',!!anim);clamp();st.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;st.style.setProperty('--iz',1/z);if(hov)placeCard(hov)}
-function sizeStage(){const[vw,vh]=vwh();const ob=base;base=vw>820?Math.min(vw/W,vh/H):Math.max(vw/W,vh/H);st.style.width=W*base+'px';st.style.height=H*base+'px';if(!ob){tx=(vw-W*base)/2;ty=(vh-H*base)/2}apply()}
+function sizeStage(){const[vw,vh]=vwh();const ob=base;base=vw>820?vw/W:Math.max(vw/W,vh/H);st.style.width=W*base+'px';st.style.height=H*base+'px';if(!ob){tx=(vw-W*base)/2;ty=(vh-H*base)/2}apply()}
 function scr(px,py){return[tx+z*W*base*px/100,ty+z*H*base*py/100]}
 function zoomAt(z2,cx,cy,anim){z2=Math.max(1,Math.min(innerWidth>820?3.6:3,z2));tx=cx-(cx-tx)*z2/z;ty=cy-(cy-ty)*z2/z;z=z2;apply(anim)}
 function fitAll(anim){const[vw,vh]=vwh();z=1;tx=(vw-W*base)/2;ty=(vh-H*base)/2;apply(anim)}
@@ -344,12 +339,11 @@ world.addEventListener('wheel',e=>{if(cur)return;e.preventDefault();zoomAt(z*Mat
 /* render world */
 const thumb=(p,a)=>`style="background-image:url(${p.img});background-position:${a[3]}% ${a[4]}%"`;
 function renderWorld(){
- $('#grads').innerHTML=E.map((e,i)=>{const a=byId(e[0]),b=byId(e[1]);return`<linearGradient id="g${i}" gradientUnits="userSpaceOnUse" x1="${a.ring[0]}" y1="${a.ring[1]}" x2="${b.ring[0]}" y2="${b.ring[1]}"><stop offset="0" stop-color="${a.c}"/><stop offset="1" stop-color="${b.c}"/></linearGradient>`}).join('');
- $('#arcs').innerHTML=E.map((e,i)=>{const a=byId(e[0]),b=byId(e[1]),[x1,y1]=a.ring,[x2,y2]=b.ring,mx=(x1+x2)/2,my=(y1+y2)/2-Math.hypot(x2-x1,y2-y1)*.28;return`<path class="arc" data-e="${i}" stroke="url(#g${i})" d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}"/>`}).join('');
+ 
+ $('#flows').innerHTML=P.filter(p=>p.flow).map(p=>`<path class="flow" data-f="${p.id}" style="--c:${p.c}" d="${p.flow}"/>`).join('');
  $('#rings').innerHTML=P.map(p=>`<ellipse class="ring" data-r="${p.id}" style="--c:${p.c}" cx="${p.ring[0]}" cy="${p.ring[1]}" rx="${p.ring[2]}" ry="${p.ring[3]}"/>`).join('');
  renderPins();
- $('#dock').innerHTML=P.map((p,i)=>`${i===1?'<span class="sep"></span>':''}${i===5?'<span class="sep"></span>':''}<button data-p="${p.id}" style="--c:${p.c}"><i></i>${esc(p.short)}</button>`).join('');
- $('#thr').innerHTML=T.map((t,i)=>`<button data-t="${i}">${esc(t[0])}</button>`).join('')}
+ $('#dock').innerHTML=P.map((p,i)=>`${i===1?'<span class="sep"></span>':''}${i===5?'<span class="sep"></span>':''}<button data-p="${p.id}" style="--c:${p.c}"><i></i>${esc(p.short)}</button>`).join('')}
 const cnt=p=>sel?p.acts.filter(a=>a[2].includes(sel)).length:0;
 function renderPins(){$('#pins').innerHTML=P.map(p=>`<button class="pin${p.dn?' dn':''}${sel&&!cnt(p)?' off':''}" data-p="${p.id}" style="left:${p.x}%;top:${p.y}%;--c:${p.c}" aria-label="${esc(p.name)}, ${esc(p.obj)}"><b><i></i>${esc(p.short)} <small>${esc(p.obj)}</small><span class="n">${cnt(p)}</span></b><span></span><em></em></button>`).join('');document.body.classList.toggle('hasS',!!sel)}
 function renderEms(){$('#ems').innerHTML=Object.entries(S).map(([k,s])=>`<button data-s="${k}" aria-pressed="${sel===k}" aria-label="${esc(s.n)}" title="${esc(s.n)}"><img src="${s.img}" alt=""></button>`).join('')+'<div class="cap">Who</div>';
@@ -358,18 +352,17 @@ function renderEms(){$('#ems').innerHTML=Object.entries(S).map(([k,s])=>`<button
 function edgesOf(id){return E.map((e,i)=>[e,i]).filter(([e])=>e[0]===id||e[1]===id)}
 function preview(p){hov=p;document.querySelectorAll('.ring').forEach(r=>r.classList.toggle('on',r.dataset.r===p.id));document.querySelectorAll('.pin,#dock button').forEach(b=>b.classList.toggle('on',b.dataset.p===p.id));
  const c=$('#card');c.style.setProperty('--c',p.c);const conn=document.body.classList.contains('conn');
- if(conn){const ed=edgesOf(p.id);hiArcs(ed.map(x=>x[1]));c.innerHTML=`<div class="kick"><i></i>${esc(p.kick)} · ${esc(p.obj)}</div><h3>${esc(p.short)}</h3><span class="sub">${esc(p.tag)}</span><div class="line" style="margin-bottom:0">Works with:</div><ul class="links">${ed.map(([e])=>{const o=byId(e[0]===p.id?e[1]:e[0]);return`<li style="--d:${o.c}"><i></i><b>${esc(o.short)}</b><span>${esc(e[2])}</span></li>`}).join('')}</ul>`}
+ if(conn){const ed=edgesOf(p.id);hiFlows(p.id);c.innerHTML=`<div class="kick"><i></i>${esc(p.kick)} · ${esc(p.obj)}</div><h3>${esc(p.short)}</h3><span class="sub">${esc(p.tag)}</span><div class="line" style="margin-bottom:0">Works with:</div><ul class="links">${ed.map(([e])=>{const o=byId(e[0]===p.id?e[1]:e[0]);return`<li style="--d:${o.c}"><i></i><b>${esc(o.short)}</b><span>${esc(e[2])}</span></li>`}).join('')}</ul>`}
  else c.innerHTML=`<div class="kick"><i></i>${esc(p.kick)} · ${esc(p.obj)} <span class="tag">${esc(p.tag)}</span></div><h3>${esc(p.name)}</h3><span class="sub">${esc(p.obj)}</span><div class="line">${esc(p.line)}</div><ul class="mini">${p.acts.slice(0,4).map(a=>`<li><span class="th" ${thumb(p,a)}></span>${esc(a[0])}</li>`).join('')}</ul><div class="cf"><span>${canHover?'Click the landmark to open':'Tap open to step inside'}</span><button class="go" data-open="${p.id}">Open ${esc(p.short)} →</button></div>`;
  c.classList.add('show');placeCard(p);
  const[sx,sy]=scr(p.ring[0],p.ring[1]),sp=$('#spot');sp.style.setProperty('--sx',sx+'px');sp.style.setProperty('--sy',sy+'px');sp.style.setProperty('--rx',z*W*base*p.ring[2]/100*1.6+'px');sp.style.setProperty('--ry',z*H*base*p.ring[3]/100*1.6+'px');sp.classList.add('on');$('#toast').classList.remove('show')}
-function placeCard(p){if(innerWidth<=820)return;const c=$('#card'),[sx,sy]=scr(p.ring[0],p.ring[1]),rx=z*W*base*p.ring[2]/100,cw=350,ch=c.offsetHeight||300;let x=sx+rx+24;if(x+cw>innerWidth-90)x=sx-rx-24-cw;x=Math.max(16,Math.min(innerWidth-cw-16,x));let y=Math.max(72,Math.min(innerHeight-ch-90,sy-ch/2));c.style.left=x+'px';c.style.top=y+'px'}
-function unpreview(){hov=null;$('#card').classList.remove('show');$('#spot').classList.remove('on');document.querySelectorAll('.ring.on,.pin.on,#dock .on').forEach(r=>r.classList.remove('on'));if(document.body.classList.contains('conn'))setThread(th)}
+function placeCard(p){if(innerWidth<=820)return;const c=$('#card'),[sx,sy]=scr(p.ring[0],p.ring[1]),rx=z*W*base*p.ring[2]/100,cw=384,ch=c.offsetHeight||300;let x=sx+rx+24;if(x+cw>innerWidth-90)x=sx-rx-24-cw;x=Math.max(16,Math.min(innerWidth-cw-16,x));let y=Math.max(72,Math.min(innerHeight-ch-90,sy-ch/2));c.style.left=x+'px';c.style.top=y+'px'}
+function unpreview(){hov=null;$('#card').classList.remove('show');$('#spot').classList.remove('on');document.querySelectorAll('.ring.on,.pin.on,#dock .on').forEach(r=>r.classList.remove('on'));if(document.body.classList.contains('conn'))hiFlows(null)}
 let hideT;
 document.addEventListener('pointerover',e=>{if(!canHover||cur)return;const t=e.target.closest('.pin,#dock button[data-p],#card');if(t){clearTimeout(hideT);if(t.dataset.p&&(!hov||hov.id!==t.dataset.p))preview(byId(t.dataset.p))}else if(hov){clearTimeout(hideT);hideT=setTimeout(unpreview,180)}});
 /* connections */
-function hiArcs(list){document.querySelectorAll('.arc').forEach(a=>{const i=+a.dataset.e,on=!list||list.includes(i);a.classList.toggle('hi',!!list&&on);a.classList.toggle('lo',!!list&&!on)})}
-function setThread(i){th=i;const t=T[i];document.querySelectorAll('#thr button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#thT').textContent=t[1];$('#thP').textContent=t[2];hiArcs(t[3]);const f=t[3]?byId(E[t[3][0]][0]):null;$('#conn').style.setProperty('--c',f?f.c:'#fff');$('#thr').style.setProperty('--c',f?f.c:'#fff')}
-function setConn(on){document.body.classList.toggle('conn',on);world.classList.toggle('conn',on);$('#bConn').setAttribute('aria-checked',on);$('#connS').textContent=on?'On':'Off';$('#crumbT').textContent=on?'How it works together':'One Oman';unpreview();if(on){if(cur)close();setThread(0);history.replaceState(null,'','#connections')}else{hiArcs(null);if(location.hash==='#connections')history.replaceState(null,'',location.pathname)}}
+function hiFlows(id){document.querySelectorAll('.flow').forEach(f=>{const on=!id||id==='majlis'||f.dataset.f===id;f.classList.toggle('hi',!!id&&id!=='majlis'&&on);f.classList.toggle('lo',!!id&&!on)})}
+function setConn(on){document.body.classList.toggle('conn',on);world.classList.toggle('conn',on);$('#bConn').setAttribute('aria-checked',on);$('#connS').textContent=on?'On':'Off';$('#crumbT').textContent=on?'How it works together':'One Oman';unpreview();if(on){if(cur)close();hiFlows(null);history.replaceState(null,'','#connections')}else{hiFlows(null);if(location.hash==='#connections')history.replaceState(null,'',location.pathname)}}
 /* panel */
 function open(id,t=0){const p=byId(id);if(!p)return;const first=!cur;cur=p;unpreview();document.body.classList.add('open');if(document.body.classList.contains('conn'))setConn(false);
  const pn=$('#panel');pn.style.setProperty('--c',p.c);$('#crumb').style.setProperty('--c',p.c);$('#crumbT').innerHTML=`<b style="color:var(--ink)">${esc(p.short)}</b> · ${esc(p.obj)}`;
@@ -394,14 +387,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.p){if(moved>4)return;const p=byId(t.dataset.p);if(!canHover&&(!hov||hov.id!==p.id))return preview(p);return open(p.id)}
  if(t.dataset.p2)return open(t.dataset.p2);
  if(t.dataset.tab!==undefined)return setTab(+t.dataset.tab);
- if(t.dataset.t!==undefined)return setThread(+t.dataset.t);
  if(t.dataset.s){sel=sel===t.dataset.s?null:t.dataset.s;renderEms();renderPins();return}
  switch(t.id){case'enter':$('#intro').classList.add('gone');if(!canHover)$('#toast').textContent='Tap a landmark to preview it. Drag to explore the world.';setTimeout(()=>$('#toast').classList.add('show'),700);setTimeout(()=>$('#toast').classList.remove('show'),7000);break;
  case'home':setConn(false);close();break;case'pX':close();break;
  case'pNext':case'pGo':step(1);break;case'pPrev':step(-1);break;
  case'bConn':setConn(t.getAttribute('aria-checked')!=='true');break;
  case'bTour':$('#intro').classList.add('gone');touring=true;open('majlis');break;
- case'cPrev':setThread((th+T.length-1)%T.length);break;case'cNext':setThread((th+1)%T.length);break;
  case'zIn':zoomAt(z*1.35,innerWidth/2,innerHeight/2,true);break;case'zOut':zoomAt(z/1.35,innerWidth/2,innerHeight/2,true);break;case'zFit':fitAll(true);break}});
 world.addEventListener('click',e=>{if(!canHover&&hov&&!e.target.closest('.pin'))unpreview()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(cur)close();else if(hov)unpreview();else if(sel){sel=null;renderEms();renderPins()}}
